@@ -1,0 +1,61 @@
+class Biblioteca:
+    def __init__(self):
+        self.livros = []
+        self.emprestimos = {}
+
+    def adicionar_livro(self, titulo, autor, copias):
+        self.livros.append({"titulo": titulo, "autor": autor, "copias": copias})
+
+    def listar_livros(self):
+        for livro in self.livros:
+            print("Título:", livro["titulo"], "Autor:", livro["autor"], "Cópias disponíveis:", livro["copias"])
+
+    def emprestar_livro(self, usuario, titulo):
+        for livro in self.livros:
+            if livro["titulo"] == titulo:
+                if livro["copias"] > 0:
+                    livro["copias"] -= 1
+                    if usuario not in self.emprestimos:
+                        self.emprestimos[usuario] = []
+                    self.emprestimos[usuario].append(titulo)
+                    print(usuario, "emprestou", titulo)
+                    return
+                else:
+                    print("Livro não disponível para empréstimo")
+                    return
+        print("Livro não encontrado")
+
+    def devolver_livro(self, usuario, titulo):
+        if usuario in self.emprestimos and titulo in self.emprestimos[usuario]:
+            self.emprestimos[usuario].remove(titulo)
+            for livro in self.livros:
+                if livro["titulo"] == titulo:
+                    livro["copias"] += 1
+                    print(usuario, "devolveu", titulo)
+                    return
+        print("Livro não encontrado nos empréstimos do usuário")
+
+    def verificar_disponibilidade(self, titulo):
+        for livro in self.livros:
+            if livro["titulo"] == titulo:
+                print("Cópias disponíveis de", titulo, ":", livro["copias"])
+                return
+        print("Livro não encontrado")
+
+    def livros_emprestados_usuario(self, usuario):
+        if usuario in self.emprestimos and self.emprestimos[usuario]:
+            print("Livros emprestados a", usuario, ":", self.emprestimos[usuario])
+        else:
+            print(usuario, "não possui livros emprestados")
+
+biblioteca = Biblioteca()
+biblioteca.adicionar_livro("1984", "George Orwell", 4)
+biblioteca.adicionar_livro("A Revolução dos Bichos", "George Orwell", 3)
+biblioteca.listar_livros()
+biblioteca.emprestar_livro("Maria", "1984")
+biblioteca.emprestar_livro("Maria", "A Revolução dos Bichos")
+biblioteca.livros_emprestados_usuario("Maria")
+biblioteca.verificar_disponibilidade("1984")
+biblioteca.devolver_livro("Maria", "1984")
+biblioteca.livros_emprestados_usuario("Maria")
+biblioteca.listar_livros()
